@@ -1,0 +1,1 @@
+extern "C" { extern unsigned DAT_0049fb90; unsigned char * __cdecl SCRIPT_AddWorkField_00418c50(register unsigned char *script, register unsigned *object) { unsigned fieldIndex=*script++; unsigned result=DAT_0049fb90;result+=object[26+fieldIndex]; DAT_0049fb90=result;return script; } }

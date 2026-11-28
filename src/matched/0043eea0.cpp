@@ -1,0 +1,2 @@
+extern "C" unsigned char D_00467190;
+extern "C" { void __cdecl image_cache_clear_linked_entry(short *object) { short index=object[9]; if(index>=0) { ((unsigned *)((u32)&D_00467190))[(unsigned)index*5]=0; object[9]=-1; } } }

@@ -1,0 +1,1 @@
+extern "C" { extern unsigned DAT_004875A0,DAT_00451798; __declspec(dllimport) unsigned __stdcall PostMessageA(unsigned,unsigned,unsigned,unsigned);unsigned __cdecl video_post_avi_open_request(unsigned wParam,unsigned lParam) {DAT_00451798=1;return PostMessageA(DAT_004875A0,0x659u,wParam,lParam);} }

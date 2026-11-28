@@ -1,0 +1,2 @@
+extern "C" __declspec(dllimport) long __stdcall DirectSoundCreate(void *guid, void **ds, void *outer);
+extern "C" long __stdcall sub_00409870(void *guid, void **ds, void *outer) { return DirectSoundCreate(guid, ds, outer); }

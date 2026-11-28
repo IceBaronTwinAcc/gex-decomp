@@ -1,0 +1,567 @@
+ typedef struct GXObject {
+     unsigned char pad0[0x50];
+     int gob_currentFrameGroup;  /* 0x50 */
+     int gob_currentFrameIndex;  /* 0x54 */
+     unsigned char pad58[0x6c - 0x58];
+     unsigned int gob_flags;     /* 0x6c */
+     unsigned char pad70[0x78 - 0x70];
+     int gob_xpos;               /* 0x78 */
+     int gob_ypos;               /* 0x7c */
+     unsigned char pad80[0x98 - 0x80];
+     int gob_work0;              /* 0x98 */
+     unsigned char pad9c[0xc4 - 0x9c];
+     int gob_angle;              /* 0xc4 */
+ } GXObject;
+ 
+ typedef struct BUTTON_RECORD {
+     unsigned char buttonLeft, buttonRight, buttonUp, buttonDown;
+     unsigned char buttonA, buttonB, buttonC, buttonX, buttonL, buttonR, buttonStart;
+     unsigned char unkB[4];
+ } BUTTON_RECORD;
+ typedef struct GXInputRecord {
+     BUTTON_RECORD gxir_padButtons;        /* 0x0 */
+     BUTTON_RECORD gxir_padJustOnButtons;  /* 0xf */
+     unsigned char _pad1e[2];
+     int gxir_dValue;                      /* 0x20 */
+ } GXInputRecord;
+ 
+ extern "C" {
+ extern GXInputRecord gInputControllers_004a0280[];
+ extern int DAT_00458c78_ButtonUnk10;
+ extern GXObject *gPlayerPlatform_004a2864;
+ extern GXObject *PTR_004a27f0;
+ extern int DAT_004a2860;
+ extern void *M1_CurrentLevel_004a2990;
+ extern int DAT_004a0218_pState;
+ int __cdecl FUN_00421f20(GXObject *);
+ int __cdecl player_check_and_adjust_side_crawl_support(GXObject *);
+ void __cdecl FUN_004138b0(GXObject *);
+ void __cdecl FUN_00412960(GXObject *);
+ void __cdecl FUN_00413170(GXObject *);
+ int __cdecl FUN_00420c40(void *level, int x, int y);
+ void __cdecl FUN_004121b0(GXObject *, int, int);
+ void __cdecl FUN_00411ff0(GXObject *, int, int);
+ void __cdecl FUN_00411b90(GXObject *);
+ void __cdecl FUN_00411d70(GXObject *);
+ void __cdecl FUN_004125b0(GXObject *);
+ void __cdecl FUN_004123c0(GXObject *);
+ unsigned short *__cdecl FUN_00419fe0(void *level, int x, int y);
+ int __cdecl FUN_0040f100(void *level, unsigned int id, unsigned int position);
+ void __cdecl FUN_004120c0(GXObject *);
+ void __cdecl FUN_00424090(GXObject *);
+ void __cdecl FUN_00427850(GXObject *);
+ void __cdecl FUN_00412750(GXObject *);
+ 
+ void __cdecl PlayerSideCrawl_00427d30(GXObject *gob)
+ {
+     int direction;
+     int didMove;
+     int idle;
+     int speed;
+     int x;
+     int y;
+     int nx;
+     int ny;
+     int by;
+     int tx;
+     int d;
+     int contour;
+     unsigned short block;
+ 
+     if (!FUN_00421f20(gob))
+         return;
+     direction = (gob->gob_flags & 0x80000000 ? 8 : 0) | gob->gob_angle >> 21;
+     if (!gInputControllers_004a0280[0].gxir_padJustOnButtons.buttonB && !DAT_00458c78_ButtonUnk10 && (direction == 6 || direction == 10 || player_check_and_adjust_side_crawl_support(gob))) {
+         if (!gInputControllers_004a0280[0].gxir_padJustOnButtons.buttonA) {
+             if (gInputControllers_004a0280[0].gxir_padJustOnButtons.buttonC) {
+                 FUN_00413170(gob);
+                 return;
+             }
+             didMove = 0;
+             speed = gInputControllers_004a0280[0].gxir_padButtons.buttonL ? 0x70000 : 0x50000;
+             idle = 0;
+             x = gob->gob_xpos;
+             y = gob->gob_ypos;
+             switch (direction) {
+             case 0:
+                 if (gInputControllers_004a0280[0].gxir_padButtons.buttonUp) {
+                     if (PTR_004a27f0 && DAT_004a2860 == 3) {
+                         gPlayerPlatform_004a2864 = PTR_004a27f0;
+                         FUN_004121b0(gob, 0, 1);
+                     } else {
+                         y -= speed;
+                         ny = y - 0x180000;
+                         switch (FUN_00420c40(M1_CurrentLevel_004a2990, x, ny)) {
+                         case 0xc0000000:
+                             if (FUN_00420c40(M1_CurrentLevel_004a2990, x + 0x10000, ny) == 0xc0000000)
+                                 FUN_00411ff0(gob, 1, 1);
+                             else {
+                                 gob->gob_xpos = x;
+                                 gob->gob_ypos = y;
+                                 didMove = 1;
+                             }
+                             break;
+                         case 0xc0008000:
+                             FUN_00411ff0(gob, 1, 1);
+                             break;
+                         case 0xc2000000:
+                             FUN_00411b90(gob);
+                             break;
+                         case 0xc8000000:
+                             FUN_00411d70(gob);
+                             break;
+                         case 0:
+                             x += 0x10000;
+                             if (FUN_00420c40(M1_CurrentLevel_004a2990, x, ny) == 0xc0000000)
+                                 FUN_00411ff0(gob, 1, 1);
+                             else
+                                 FUN_004125b0(gob);
+                             break;
+                         }
+                     }
+                 } else if (gInputControllers_004a0280[0].gxir_padButtons.buttonDown)
+                     FUN_00412750(gob);
+                 else
+                     idle = 1;
+                 break;
+             case 1:
+                 if (!gInputControllers_004a0280[0].gxir_padButtons.buttonUp && !gInputControllers_004a0280[0].gxir_padButtons.buttonRight) {
+                     if (!gInputControllers_004a0280[0].gxir_padButtons.buttonDown && !gInputControllers_004a0280[0].gxir_padButtons.buttonLeft)
+                         idle = 1;
+                     else
+                         FUN_00412750(gob);
+                 } else {
+                     x += speed;
+                     y -= speed;
+                     switch (FUN_00420c40(M1_CurrentLevel_004a2990, x + 0x180000, y - 0x180000)) {
+                     case 0xc0000000:
+                         FUN_00411b90(gob);
+                         break;
+                     case 0xc2000000:
+                         gob->gob_xpos = x;
+                         gob->gob_ypos = y;
+                         didMove = 1;
+                         break;
+                     case 0:
+                         FUN_00411d70(gob);
+                         break;
+                     }
+                 }
+                 break;
+             case 2:
+                 if (gInputControllers_004a0280[0].gxir_padButtons.buttonRight) {
+                     if (PTR_004a27f0 && DAT_004a2860 == 1) {
+                         gPlayerPlatform_004a2864 = PTR_004a27f0;
+                         FUN_004121b0(gob, 1, 0);
+                     } else {
+                         x += speed;
+                         nx = x + 0x180000;
+                         switch (FUN_00420c40(M1_CurrentLevel_004a2990, nx, y)) {
+                         case 0xc0000000:
+                             if (FUN_00420c40(M1_CurrentLevel_004a2990, nx, y + 0x10000) == 0xc0000000)
+                                 FUN_00411ff0(gob, 1, 1);
+                             else {
+                                 gob->gob_xpos = x;
+                                 gob->gob_ypos = y;
+                                 didMove = 1;
+                             }
+                             break;
+                         case 0xc0008000:
+                             FUN_00411ff0(gob, 1, 1);
+                             break;
+                         case 0xc1000000:
+                             FUN_00411b90(gob);
+                             break;
+                         case 0xc2000000:
+                             FUN_00411d70(gob);
+                             break;
+                         case 0:
+                             y += 0x10000;
+                             if (FUN_00420c40(M1_CurrentLevel_004a2990, nx, y) == 0xc0000000)
+                                 FUN_00411ff0(gob, 1, 1);
+                             else
+                                 FUN_004123c0(gob);
+                             break;
+                         }
+                     }
+                 } else if (gInputControllers_004a0280[0].gxir_padButtons.buttonLeft)
+                     FUN_00412750(gob);
+                 else
+                     idle = 1;
+                 break;
+             case 3:
+                 if (!gInputControllers_004a0280[0].gxir_padButtons.buttonDown && !gInputControllers_004a0280[0].gxir_padButtons.buttonRight) {
+                     if (!gInputControllers_004a0280[0].gxir_padButtons.buttonUp && !gInputControllers_004a0280[0].gxir_padButtons.buttonLeft)
+                         idle = 1;
+                     else
+                         FUN_00412750(gob);
+                 } else {
+                     x += speed;
+                     y += speed;
+                     switch (FUN_00420c40(M1_CurrentLevel_004a2990, x + 0x180000, y + 0x180000)) {
+                     case 0xc0000000:
+                         FUN_00411b90(gob);
+                         break;
+                     case 0xc1000000:
+                         gob->gob_xpos = x;
+                         gob->gob_ypos = y;
+                         didMove = 1;
+                         break;
+                     case 0:
+                         FUN_00411d70(gob);
+                         break;
+                     }
+                 }
+                 break;
+             case 4:
+                 if (gInputControllers_004a0280[0].gxir_padButtons.buttonDown) {
+                     y += speed;
+                     by = y + 0x180000;
+                     switch (FUN_00420c40(M1_CurrentLevel_004a2990, x, by)) {
+                     case 0xc0000000:
+                         tx = x - 0x10000;
+                         block = FUN_00419fe0(M1_CurrentLevel_004a2990, tx, by)[1];
+                         if (block && (contour = FUN_0040f100(M1_CurrentLevel_004a2990, block, tx & 0x1f0000)) != 0 && (by & 0x1f0000) >= contour - 0x10000) {
+                             FUN_004120c0(gob);
+                             return;
+                         }
+                         by = y - 0x80000;
+                         block = FUN_00419fe0(M1_CurrentLevel_004a2990, tx, by)[1];
+                         if (block && (contour = FUN_0040f100(M1_CurrentLevel_004a2990, block, tx & 0x1f0000)) != 0 && (d = y - (by & 0xffe00000) - contour + 0x190000) > 0 && d < 0x100000) {
+                             FUN_004120c0(gob);
+                             return;
+                         }
+                         gob->gob_xpos = x;
+                         gob->gob_ypos = y;
+                         didMove = 1;
+                         break;
+                     case 0xc0008000:
+                         FUN_00411ff0(gob, 1, 1);
+                         break;
+                     case 0xc1000000:
+                         FUN_00411d70(gob);
+                         break;
+                     case 0xc4000000:
+                         FUN_00411b90(gob);
+                         break;
+                     case 0:
+                         if ((d = FUN_00420c40(M1_CurrentLevel_004a2990, x - 0x10000, by)) != 0xc0000000 && d != 0x80000000 && !FUN_00419fe0(M1_CurrentLevel_004a2990, x, by)[1])
+                             FUN_004123c0(gob);
+                         break;
+                     }
+                 } else if (gInputControllers_004a0280[0].gxir_padButtons.buttonUp)
+                     FUN_00412750(gob);
+                 else
+                     idle = 1;
+                 break;
+             case 5:
+                 if (!gInputControllers_004a0280[0].gxir_padButtons.buttonDown && !gInputControllers_004a0280[0].gxir_padButtons.buttonLeft) {
+                     if (!gInputControllers_004a0280[0].gxir_padButtons.buttonUp && !gInputControllers_004a0280[0].gxir_padButtons.buttonRight)
+                         idle = 1;
+                     else
+                         FUN_00412750(gob);
+                 } else {
+                     x -= speed;
+                     y += speed;
+                     switch (FUN_00420c40(M1_CurrentLevel_004a2990, x - 0x180000, y + 0x180000)) {
+                     case 0xc0000000:
+                         FUN_00411b90(gob);
+                         break;
+                     case 0xc4000000:
+                         gob->gob_xpos = x;
+                         gob->gob_ypos = y;
+                         didMove = 1;
+                         break;
+                     case 0:
+                         FUN_00411d70(gob);
+                         break;
+                     }
+                 }
+                 break;
+             case 6:
+                 FUN_00424090(gob);
+                 break;
+             case 7:
+                 if (!gInputControllers_004a0280[0].gxir_padButtons.buttonUp && !gInputControllers_004a0280[0].gxir_padButtons.buttonLeft) {
+                     if (!gInputControllers_004a0280[0].gxir_padButtons.buttonDown && !gInputControllers_004a0280[0].gxir_padButtons.buttonRight)
+                         idle = 1;
+                     else
+                         FUN_00412750(gob);
+                 } else {
+                     x -= speed;
+                     y -= speed;
+                     switch (FUN_00420c40(M1_CurrentLevel_004a2990, x - 0x180000, y - 0x180000)) {
+                     case 0xc0000000:
+                         FUN_00411b90(gob);
+                         break;
+                     case 0xc8000000:
+                         gob->gob_xpos = x;
+                         gob->gob_ypos = y;
+                         didMove = 1;
+                         break;
+                     case 0:
+                         FUN_00411d70(gob);
+                         break;
+                     }
+                 }
+                 break;
+             case 8:
+                 if (gInputControllers_004a0280[0].gxir_padButtons.buttonUp) {
+                     if (PTR_004a27f0 && DAT_004a2860 == 3) {
+                         gPlayerPlatform_004a2864 = PTR_004a27f0;
+                         FUN_004121b0(gob, 0, 1);
+                     } else {
+                         y -= speed;
+                         ny = y - 0x180000;
+                         switch (FUN_00420c40(M1_CurrentLevel_004a2990, x, ny)) {
+                         case 0xc0000000:
+                             if (FUN_00420c40(M1_CurrentLevel_004a2990, x - 0x10000, ny) == 0xc0000000)
+                                 FUN_00411ff0(gob, 1, 1);
+                             else {
+                                 gob->gob_xpos = x;
+                                 gob->gob_ypos = y;
+                                 didMove = 1;
+                             }
+                             break;
+                         case 0xc0008000:
+                             FUN_00411ff0(gob, 1, 1);
+                             break;
+                         case 0xc1000000:
+                             FUN_00411b90(gob);
+                             break;
+                         case 0xc4000000:
+                             FUN_00411d70(gob);
+                             break;
+                         case 0:
+                             x -= 0x10000;
+                             if (FUN_00420c40(M1_CurrentLevel_004a2990, x, ny) == 0xc0000000)
+                                 FUN_00411ff0(gob, 1, 1);
+                             else
+                                 FUN_004125b0(gob);
+                             break;
+                         }
+                     }
+                 } else if (gInputControllers_004a0280[0].gxir_padButtons.buttonDown)
+                     FUN_00412750(gob);
+                 else
+                     idle = 1;
+                 break;
+             case 9:
+                 if (!gInputControllers_004a0280[0].gxir_padButtons.buttonUp && !gInputControllers_004a0280[0].gxir_padButtons.buttonRight) {
+                     if (!gInputControllers_004a0280[0].gxir_padButtons.buttonDown && !gInputControllers_004a0280[0].gxir_padButtons.buttonLeft)
+                         idle = 1;
+                     else
+                         FUN_00412750(gob);
+                 } else {
+                     x += speed;
+                     y -= speed;
+                     switch (FUN_00420c40(M1_CurrentLevel_004a2990, x + 0x180000, y - 0x180000)) {
+                     case 0xc0000000:
+                         FUN_00411b90(gob);
+                         break;
+                     case 0xc4000000:
+                         gob->gob_xpos = x;
+                         gob->gob_ypos = y;
+                         didMove = 1;
+                         break;
+                     case 0:
+                         FUN_00411d70(gob);
+                         break;
+                     }
+                 }
+                 break;
+             case 10:
+                 FUN_00427850(gob);
+                 break;
+             case 11:
+                 if (!gInputControllers_004a0280[0].gxir_padButtons.buttonDown && !gInputControllers_004a0280[0].gxir_padButtons.buttonRight) {
+                     if (!gInputControllers_004a0280[0].gxir_padButtons.buttonUp && !gInputControllers_004a0280[0].gxir_padButtons.buttonLeft)
+                         idle = 1;
+                     else
+                         FUN_00412750(gob);
+                 } else {
+                     x += speed;
+                     y += speed;
+                     switch (FUN_00420c40(M1_CurrentLevel_004a2990, x + 0x180000, y + 0x180000)) {
+                     case 0xc0000000:
+                         FUN_00411b90(gob);
+                         break;
+                     case 0xc8000000:
+                         gob->gob_xpos = x;
+                         gob->gob_ypos = y;
+                         didMove = 1;
+                         break;
+                     case 0:
+                         FUN_00411d70(gob);
+                         break;
+                     }
+                 }
+                 break;
+             case 12:
+                 if (gInputControllers_004a0280[0].gxir_padButtons.buttonDown) {
+                     y += speed;
+                     by = y + 0x180000;
+                     switch (FUN_00420c40(M1_CurrentLevel_004a2990, x, by)) {
+                     case 0xc0000000:
+                         tx = x + 0x10000;
+                         block = FUN_00419fe0(M1_CurrentLevel_004a2990, tx, by)[1];
+                         if (block && (contour = FUN_0040f100(M1_CurrentLevel_004a2990, block, tx & 0x1f0000)) != 0 && (by & 0x1f0000) >= contour - 0x10000) {
+                             FUN_004120c0(gob);
+                             return;
+                         }
+                         by = y - 0x80000;
+                         block = FUN_00419fe0(M1_CurrentLevel_004a2990, tx, by)[1];
+                         if (block && (contour = FUN_0040f100(M1_CurrentLevel_004a2990, block, tx & 0x1f0000)) != 0 && (d = y - (by & 0xffe00000) - contour + 0x190000) > 0 && d < 0x100000) {
+                             FUN_004120c0(gob);
+                             return;
+                         }
+                         gob->gob_xpos = x;
+                         gob->gob_ypos = y;
+                         didMove = 1;
+                         break;
+                     case 0xc0008000:
+                         FUN_00411ff0(gob, 1, 1);
+                         break;
+                     case 0xc2000000:
+                         FUN_00411d70(gob);
+                         break;
+                     case 0xc8000000:
+                         FUN_00411b90(gob);
+                         break;
+                     case 0:
+                         if ((d = FUN_00420c40(M1_CurrentLevel_004a2990, x + 0x10000, by)) != 0xc0000000 && d != 0x80000000 && !FUN_00419fe0(M1_CurrentLevel_004a2990, x, by)[1])
+                             FUN_004123c0(gob);
+                         break;
+                     }
+                 } else if (gInputControllers_004a0280[0].gxir_padButtons.buttonUp)
+                     FUN_00412750(gob);
+                 else
+                     idle = 1;
+                 break;
+             case 13:
+                 if (!gInputControllers_004a0280[0].gxir_padButtons.buttonDown && !gInputControllers_004a0280[0].gxir_padButtons.buttonLeft) {
+                     if (!gInputControllers_004a0280[0].gxir_padButtons.buttonUp && !gInputControllers_004a0280[0].gxir_padButtons.buttonRight)
+                         idle = 1;
+                     else
+                         FUN_00412750(gob);
+                 } else {
+                     x -= speed;
+                     y += speed;
+                     nx = x - 0x180000;
+                     ny = y + 0x180000;
+                     switch (FUN_00420c40(M1_CurrentLevel_004a2990, nx, ny)) {
+                     case 0xc0000000:
+                         FUN_00411b90(gob);
+                         break;
+                     case 0xc2000000:
+                         gob->gob_xpos = x;
+                         gob->gob_ypos = y;
+                         didMove = 1;
+                         break;
+                     case 0:
+                         FUN_00411d70(gob);
+                         break;
+                     }
+                 }
+                 break;
+             case 14:
+                 if (gInputControllers_004a0280[0].gxir_padButtons.buttonLeft) {
+                     if (PTR_004a27f0 && DAT_004a2860 == 2) {
+                         gPlayerPlatform_004a2864 = PTR_004a27f0;
+                         FUN_004121b0(gob, 1, 0);
+                     } else {
+                         x -= speed;
+                         nx = x - 0x180000;
+                         switch (FUN_00420c40(M1_CurrentLevel_004a2990, nx, y)) {
+                         case 0xc0000000:
+                             if (FUN_00420c40(M1_CurrentLevel_004a2990, nx, y + 0x10000) == 0xc0000000)
+                                 FUN_00411ff0(gob, 1, 1);
+                             else {
+                                 gob->gob_xpos = x;
+                                 gob->gob_ypos = y;
+                                 didMove = 1;
+                             }
+                             break;
+                         case 0xc0008000:
+                             FUN_00411ff0(gob, 1, 1);
+                             break;
+                         case 0xc2000000:
+                             FUN_00411b90(gob);
+                             break;
+                         case 0xc1000000:
+                             FUN_00411d70(gob);
+                             break;
+                         case 0:
+                             y += 0x10000;
+                             if (FUN_00420c40(M1_CurrentLevel_004a2990, nx, y) == 0xc0000000)
+                                 FUN_00411ff0(gob, 1, 1);
+                             else
+                                 FUN_004123c0(gob);
+                             break;
+                         }
+                     }
+                 } else if (gInputControllers_004a0280[0].gxir_padButtons.buttonRight)
+                     FUN_00412750(gob);
+                 else
+                     idle = 1;
+                 break;
+             case 15:
+                 if (!gInputControllers_004a0280[0].gxir_padButtons.buttonUp && !gInputControllers_004a0280[0].gxir_padButtons.buttonLeft) {
+                     if (!gInputControllers_004a0280[0].gxir_padButtons.buttonDown && !gInputControllers_004a0280[0].gxir_padButtons.buttonRight)
+                         idle = 1;
+                     else
+                         FUN_00412750(gob);
+                 } else {
+                     x -= speed;
+                     y -= speed;
+                     switch (FUN_00420c40(M1_CurrentLevel_004a2990, x - 0x180000, y - 0x180000)) {
+                     case 0xc0000000:
+                         FUN_00411b90(gob);
+                         break;
+                     case 0xc1000000:
+                         gob->gob_xpos = x;
+                         gob->gob_ypos = y;
+                         didMove = 1;
+                         break;
+                     case 0:
+                         FUN_00411d70(gob);
+                         break;
+                     }
+                 }
+                 break;
+             }
+             if (idle) {
+                 if (gob->gob_currentFrameGroup != 0x58) {
+                     gob->gob_currentFrameGroup = 0x58;
+                     gob->gob_currentFrameIndex = 0;
+                     gob->gob_work0 = 0;
+                 }
+                 gob->gob_work0 += 0x4000;
+                 if (gob->gob_work0 > 0x10000) {
+                     gob->gob_work0 -= 0x10000;
+                     gob->gob_currentFrameIndex++;
+                 }
+             } else if (didMove) {
+                 if (gob->gob_currentFrameGroup != 0x49) {
+                     gob->gob_currentFrameGroup = 0x49;
+                     gob->gob_currentFrameIndex = 0;
+                     gob->gob_work0 = 0;
+                 }
+                 gob->gob_work0 += 0x10000;
+                 if (gob->gob_work0 > 0x10000) {
+                     gob->gob_work0 -= 0x10000;
+                     gob->gob_currentFrameIndex += didMove;
+                     if (gob->gob_currentFrameIndex < 0) {
+                         DAT_004a0218_pState = 0x6b;
+                         gob->gob_currentFrameIndex = 7;
+                     }
+                     if (gob->gob_currentFrameIndex > 7)
+                         DAT_004a0218_pState = 0x6b;
+                 }
+             }
+         } else
+             FUN_00412960(gob);
+     } else
+         FUN_004138b0(gob);
+ }
+ }

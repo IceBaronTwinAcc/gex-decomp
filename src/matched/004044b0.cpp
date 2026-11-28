@@ -1,0 +1,105 @@
+typedef unsigned long DWORD;
+typedef unsigned int UINT;
+typedef unsigned int MCIDEVICEID;
+typedef unsigned long MCIERROR;
+typedef void *HWND;
+
+struct MCI_DGV_SET_PARMS { DWORD dwSpeed; DWORD dwTimeFormat; DWORD dwAudio; DWORD dwFileFormat; DWORD dwCallback; };
+struct MCI_DGV_STATUS_PARMS { DWORD dwCallback; DWORD dwReturn; DWORD dwItem; DWORD dwTrack; char *lpstrDrive; DWORD dwReference; };
+struct MCI_GENERIC_PARMS { DWORD dwCallback; };
+struct MCI_DGV_WINDOW_PARMS { DWORD dwCallback; HWND hWnd; UINT nCmdShow; const char *lpstrText; };
+struct WindowRect { int X; int Y; int Width; int Height; };
+struct MCI_DGV_OPEN_PARMS { DWORD dwCallback; MCIDEVICEID wDeviceID; const char *lpstrDeviceType; const char *lpstrElementName; const char *lpstrAlias; DWORD dwStyle; HWND hWndParent; };
+struct MCI_PLAY_PARMS { DWORD dwCallback; DWORD dwFrom; DWORD dwTo; };
+
+extern "C" {
+extern int gFullscreen_0045103c;
+extern int DAT_00451798_aviLoaded;
+extern int DAT_004626ac;
+extern HWND gMainWindow_004875a0;
+extern char s_avivideo_0045179c[];
+extern MCIDEVICEID gMCIDevice_004626a8;
+extern HWND gVideoWindow_00451794;
+extern DWORD DAT_004626b0;
+extern long *DAT_004626a4;
+
+void __cdecl video_apply_display_mode(int value);
+void __cdecl window_calculate_video_rect(WindowRect *rect);
+void __cdecl _GameUnpause_004051d0(void);
+void __cdecl video_show_avi_error(MCIERROR error);
+
+__declspec(dllimport) MCIERROR __stdcall mciSendCommandA(MCIDEVICEID device, UINT message, DWORD flags, DWORD parameters);
+__declspec(dllimport) int __stdcall MoveWindow(HWND window, int x, int y, int width, int height, int repaint);
+__declspec(dllimport) HWND __stdcall GetForegroundWindow(void);
+}
+
+extern "C" void __cdecl video_open_and_play_avi(char *aviPath, long *completionFlag)
+{
+    MCI_DGV_SET_PARMS setParams;
+    MCI_DGV_STATUS_PARMS statusParams;
+    MCI_GENERIC_PARMS realizeParams;
+    MCI_DGV_WINDOW_PARMS windowParams;
+    WindowRect rect;
+    MCI_DGV_OPEN_PARMS openParams;
+    MCI_PLAY_PARMS playParams;
+    MCIERROR error;
+
+    DAT_00451798_aviLoaded = 1;
+    DAT_004626ac = 0;
+    video_apply_display_mode(gFullscreen_0045103c);
+
+    openParams.dwCallback = 0;
+    openParams.wDeviceID = 0;
+    openParams.lpstrDeviceType = s_avivideo_0045179c;
+    openParams.lpstrElementName = aviPath;
+    openParams.lpstrAlias = 0;
+    openParams.dwStyle = 0x40000000UL;
+    openParams.hWndParent = gMainWindow_004875a0;
+
+    error = mciSendCommandA(0, 0x803, 0x32200UL, (DWORD)&openParams);
+    if (error == 0) {
+        gMCIDevice_004626a8 = openParams.wDeviceID;
+        statusParams.dwItem = 0x4001;
+        error = mciSendCommandA(gMCIDevice_004626a8, 0x814, 0x100UL, (DWORD)&statusParams);
+        if (error == 0) {
+            gVideoWindow_00451794 = (HWND)statusParams.dwReturn;
+            setParams.dwTimeFormat = 0;
+            error = mciSendCommandA(gMCIDevice_004626a8, 0x80d, 0x400UL, (DWORD)&setParams);
+            if (error == 0) {
+                statusParams.dwItem = 1;
+                error = mciSendCommandA(gMCIDevice_004626a8, 0x814, 0x100UL, (DWORD)&statusParams);
+                if (error == 0) {
+                    DAT_004626b0 = statusParams.dwReturn + 2000;
+                    error = mciSendCommandA(gMCIDevice_004626a8, 0x840, 0x10000UL, (DWORD)&realizeParams);
+                    if (error == 0) {
+                        window_calculate_video_rect(&rect);
+                        MoveWindow(gVideoWindow_00451794, rect.X, rect.Y, rect.Width, rect.Height, 0);
+
+                        windowParams.dwCallback = 0;
+                        windowParams.hWnd = 0;
+                        windowParams.nCmdShow = 5;
+                        windowParams.lpstrText = 0;
+                        error = mciSendCommandA(gMCIDevice_004626a8, 0x841, 0x40000UL, (DWORD)&windowParams);
+                        if (error == 0) {
+                            playParams.dwCallback = (DWORD)gMainWindow_004875a0;
+                            playParams.dwFrom = 0;
+                            playParams.dwTo = 0;
+                            error = mciSendCommandA(gMCIDevice_004626a8, 0x806, 0x1000001UL, (DWORD)&playParams);
+                            if (error == 0) {
+                                DAT_004626a4 = completionFlag;
+                                if (GetForegroundWindow() == gMainWindow_004875a0)
+                                    return;
+                                _GameUnpause_004051d0();
+                                return;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    video_show_avi_error(error);
+    gVideoWindow_00451794 = 0;
+    *completionFlag = 1;
+}

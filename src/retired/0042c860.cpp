@@ -1,0 +1,32 @@
+extern "C" {
+extern int probe_pad_0;
+extern int probe_pad_1;
+extern int probe_pad_2;
+extern int probe_pad_3;
+extern int probe_pad_4;
+extern int probe_pad_5;
+extern int probe_pad_6;
+extern int probe_pad_7;
+extern int probe_pad_8;
+extern int probe_pad_9;
+extern int probe_pad_10;
+extern int probe_pad_11;
+extern int probe_pad_12;
+extern int probe_pad_13;
+extern int probe_pad_14;
+extern int probe_pad_15;
+extern int probe_pad_16;
+extern int probe_pad_17;
+extern int probe_pad_18;
+extern int probe_pad_19;
+extern int probe_pad_20;
+extern int probe_pad_21;
+extern int probe_pad_22;
+extern int probe_pad_23;
+extern int probe_pad_24;
+extern int probe_pad_25;
+extern int probe_pad_26;
+extern int probe_pad_27;
+extern int probe_pad_28;
+}
+extern "C" { extern int D_00463C38; extern int DAT_00463b5c; void __cdecl FUN_0042c860(int *gob,int x,int y){ int absX=x; if(absX<0)absX=-absX; int absY=y; if(absY<0)absY=-absY; int halfMaxDelta=absY; if(absY<=absX)halfMaxDelta=absX; halfMaxDelta>>=1; if(absX<halfMaxDelta){if(y<=0){gob[0x14]=0x1a;gob[0x28]=10;gob[0x2c]=0;gob[0x32]=D_00463C38;}else{gob[0x14]=0x1b;gob[0x28]=10;gob[0x2c]=4;gob[0x32]=D_00463C38;}DAT_00463b5c=4;return;} if(absY<halfMaxDelta){gob[0x14]=0x1c;gob[0x28]=10;if(x<=0){gob[0x2c]=6;gob[0x32]=D_00463C38;}else{gob[0x2c]=2;gob[0x32]=-D_00463C38;}DAT_00463b5c=4;return;} if(x>0&&y<0){gob[0x14]=0x17;gob[0x28]=10;gob[0x32]=-D_00463C38;gob[0x2c]=1;DAT_00463b5c=2;return;} if(x<0&&y>0){gob[0x14]=0x16;gob[0x28]=10;gob[0x2c]=5;gob[0x32]=D_00463C38;DAT_00463b5c=2;return;} if(x>0&&y>0){gob[0x14]=0x16;gob[0x28]=10;gob[0x32]=-D_00463C38;gob[0x2c]=3;DAT_00463b5c=2;return;}gob[0x14]=0x17;gob[0x28]=10;gob[0x2c]=7;gob[0x32]=D_00463C38;DAT_00463b5c=2;} }
